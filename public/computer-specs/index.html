@@ -103,6 +103,7 @@ kbd{font:600 14px/1 "Hanken Grotesk",sans-serif;background:var(--line);border-ra
 .q legend,.q>label{font-size:16px;font-weight:600;line-height:1.4}
 .q.stack legend,.q.stack>label{display:block;margin-bottom:10px}
 .q .ja{display:block;margin-top:1px;font-size:13px;line-height:1.5}
+.q .more{display:block;margin-top:3px;font-size:14px;font-weight:400;line-height:1.45;color:var(--soft)}
 .paste.bad{border-color:var(--err)}
 .opts{display:flex;flex-wrap:wrap;gap:10px}
 .opt{position:relative;display:flex}
@@ -329,7 +330,7 @@ const QUESTIONS = {
     {"key": "APS tools used (comma separated)", "en": "Which APS tools do you use? (not AI tools)", "ja": "使用しているAPSツール（複数選択可）", "type": "multi", "section": "Tools and access", "options": ["Google Workspace", "Slack", "GitHub", "GitLab", "Backlog", "Box", "AWS", "Google Cloud", "Azure", "Figma", "Notion"]},
     {"key": "Admin on (comma separated, or No)", "en": "Are you an admin on any APS system?", "ja": "管理者権限を持つツール（複数選択可）", "type": "multi", "exclusive": "No", "options": ["No", "Google Workspace", "GitHub org", "AWS", "Google Cloud", "Azure", "Slack", "Don't know"]},
     {"key": "Shared logins (comma separated, or No)", "en": "Do you share a login (same username and password) with anyone? Never write passwords.", "ja": "共有ログインの使用（複数選択可）", "type": "multi", "exclusive": "No", "options": ["No", "GitHub", "AWS / cloud console", "Google account", "Client system", "Test / demo account", "Social media"]},
-    {"key": "Logs in to client systems", "en": "Do you log in to any client's systems?", "ja": "クライアントのシステムにログインしますか？", "type": "single", "options": ["Yes", "No", "Don't know"]}
+    {"key": "Logs in to client systems", "en": "Do you use any system that belongs to a client?", "ja": "クライアントのシステムにログインしますか？", "type": "single", "hint": "For example the client's GitHub, Jira, Box, VPN or email, with an account the client gave you.", "options": ["Yes", "No", "Don't know"]}
   ],
   client: [
     {"key": "Client names", "en": "Which client(s)?", "ja": "クライアント名", "type": "text", "placeholder": "e.g. Client A, Client B", "section": "Client systems"},
@@ -428,6 +429,7 @@ function build(q, group) {
     must ? el('span', {className: 'req', title: 'Required', 'aria-hidden': 'true', textContent: '*'})
          : el('span', {className: 'optl', textContent: '(optional)'}),
     el('span', {className: 'ja', lang: 'ja', textContent: q.ja})];
+  if (q.hint) label.push(el('span', {className: 'more', textContent: q.hint}));
   const err = el('p', {className: 'fielderr', id: id + 'e', hidden: true});
   let node, control, problem;  // problem() returns the error text, or '' when the answer is fine
   if (q.type === 'single') {
