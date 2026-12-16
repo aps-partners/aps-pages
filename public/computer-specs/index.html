@@ -3,119 +3,236 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Share Your Computer Specs</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex,nofollow">
+<title>APS Security Check</title>
 <style>
 /* VOICE: calm, friendly IT help — short sentences, no jargon.
    IDEA: a printed instruction card, the kind taped next to a help-desk.
-   PICTURE: the working tool itself — OS tabs, four numbered steps, one big Copy command button.
    COLOUR and TYPE: Atlas plate — deep sea ground, sky and white text, signal pink for the one action; Hanken Grotesk.
-   LAYOUT: three strips on one axis — steps (tallest), what is collected, help if something goes wrong. */
-:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2f52;--line:#1f4a75;--ink:#fff;--soft:#b9d4ec;--sky:#8fd3ff;--pink:#ff5c8a}
+   LAYOUT: start screen, three steps, success screen. One is visible at a time.
+   The font is served from this folder so the page contacts no other site. */
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/hanken-grotesk-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/hanken-grotesk-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2f52;--field:#061a2f;--line:#1f4a75;--edge:#5f8bb5;--ink:#fff;--soft:#b9d4ec;--dim:#9dbbd8;--sky:#8fd3ff;--pink:#ff5c8a;--err:#ffb3c7}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .wrap{max-width:1040px;margin:0 auto}
-h1,h2{font-weight:300;line-height:1.05;text-wrap:balance;margin:0}
+h1,h2,h3{font-weight:300;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,52px)}
 h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:18px}
+h3{font-size:22px;margin:0}
+h1:focus,h2:focus{outline:none}
 p{margin:0 0 12px;max-width:68ch}
-button{font:inherit;cursor:pointer}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sky);outline-offset:3px}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-
-<style>
-.top{border-bottom:1px solid var(--line)}
-.top h1{font-size:clamp(34px,5.4vw,52px)}
+pre{overflow-x:auto}
+[lang=ja]{font-family:"Hanken Grotesk","Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif}
+.ja{color:var(--dim);font-size:.82em;font-weight:400}
+h2 .ja{display:inline-block;font-size:.6em}
 .lede{color:var(--soft);font-size:17px;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Start and success screens */
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;margin:26px 0;max-width:620px}
+.box ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.box li{display:flex;align-items:center;gap:12px}
+
+/* Progress */
+.progress{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.progress li{border-top:4px solid var(--line);padding-top:10px;color:var(--dim);font-size:15px;line-height:1.35}
+.progress li.done{border-color:var(--sky)}
+.progress li.now{border-color:var(--pink);color:var(--ink);font-weight:600}
+.progress .ja{display:block}
+
+/* Copy-command cards */
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 22px}
 .tab{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--soft);font-weight:600}
 .tab[aria-selected=true]{background:var(--sky);border-color:var(--sky);color:var(--bg)}
-.panel[hidden]{display:none}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.steps li{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px}
-.num{width:34px;height:34px;border-radius:50%;background:var(--sky);color:var(--bg);display:grid;place-items:center;font-weight:700}
-.steps b{font-size:17px;font-weight:600}
-.steps span{color:var(--soft);font-size:15px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.steps li,.paste{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px}
+.num{width:34px;height:34px;flex:none;border-radius:50%;background:var(--sky);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.steps b,.paste>b{font-size:17px;font-weight:600}
+.steps span,.hint{color:var(--soft);font-size:15px}
 .steps li.go{border-color:var(--pink)}
 .steps li.go .num{background:var(--pink);color:#fff}
-.cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;margin-top:6px;padding:0 22px;border:0;border-radius:12px;background:var(--pink);color:#fff;font-weight:700;font-size:17px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:6px;padding:0 22px;border:0;border-radius:12px;background:var(--pink);color:#fff;font-weight:700;font-size:17px}
 .cta:hover{filter:brightness(1.08)}
-.status{min-height:22px;margin-top:10px;font-size:15px;color:var(--sky)}
-.status.err{color:#ffb3c7}
+.cta:disabled{opacity:.6;cursor:progress;filter:none}
+.ghost{min-height:52px;padding:0 22px;border:1px solid var(--edge);border-radius:12px;background:transparent;color:var(--ink);font-weight:600;font-size:17px}
+.ghost:hover{border-color:var(--sky)}
+.ghost:disabled{opacity:.5;cursor:default}
+.link{display:inline-block;min-height:44px;margin-top:8px;padding:6px 0;border:0;background:none;color:var(--sky);text-align:left;text-decoration:underline;text-underline-offset:3px}
+.status{min-height:22px;margin:10px 0;font-size:15px;color:var(--sky)}
+.status.err{color:var(--err)}
 kbd{font:600 14px/1 "Hanken Grotesk",sans-serif;background:var(--line);border-radius:5px;padding:3px 6px;white-space:nowrap}
 .src{margin-top:14px;color:var(--soft);font-size:15px}.src summary{cursor:pointer;min-height:32px}
-.src pre{max-height:360px;margin:8px 0 0;background:#061a2f;border:1px solid var(--line);border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--soft)}
-@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band top">
-  <div class="wrap">
-    <h1>Share your computer's specs in about a minute</h1>
-    <p class="lede">IT is updating its list of company computers. Copy one command, paste it into your computer's command window, and press Enter. It copies your computer's details for you, and then you paste them back where you got this link. Nothing to download or install.</p>
+.src pre{max-height:360px;margin:8px 0 0;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--soft)}
+.paste label{font-weight:600}
+.paste textarea{min-height:190px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
-    <div class="tabs" role="tablist" aria-label="Your operating system">
-      <button class="tab" role="tab" id="t-win" aria-controls="p-win" aria-selected="false">Windows</button>
-      <button class="tab" role="tab" id="t-mac" aria-controls="p-mac" aria-selected="false">Mac</button>
-      <button class="tab" role="tab" id="t-lin" aria-controls="p-lin" aria-selected="false">Linux</button>
-    </div>
-
-    <div class="panel" id="p-win" role="tabpanel" aria-labelledby="t-win">
-      <ol class="steps">
-        <li class="go"><div class="num">1</div><b>Copy the command</b>
-          <button class="cta" data-copy="win">Copy command</button>
-          <span>No download needed.</span></li>
-        <li><div class="num">2</div><b>Open PowerShell</b><span>Click <b>Start</b>, type <b>PowerShell</b> and press <kbd>Enter</kbd>. A blue or black window opens.</span></li>
-        <li><div class="num">3</div><b>Paste and run</b><span>Click inside the window, press <kbd>Ctrl</kbd> + <kbd>V</kbd> (or right-click), then press <kbd>Enter</kbd>. If it warns about pasting multiple lines, choose <b>Paste anyway</b>. Wait for <b>COPIED!</b></span></li>
-        <li><div class="num">4</div><b>Paste it back</b><span>Go back to where you got this link, click the reply box and press <kbd>Ctrl</kbd> + <kbd>V</kbd>, then send.</span></li>
-      </ol>
-      <details class="src"><summary>See exactly what this command runs</summary><pre data-src="win"></pre></details>
-    </div>
-
-    <div class="panel" id="p-mac" role="tabpanel" aria-labelledby="t-mac" hidden>
-      <ol class="steps">
-        <li class="go"><div class="num">1</div><b>Copy the command</b>
-          <button class="cta" data-copy="mac">Copy command</button>
-          <span>No download needed.</span></li>
-        <li><div class="num">2</div><b>Open Terminal</b><span>Press <kbd>⌘ Cmd</kbd> + <kbd>Space</kbd>, type <b>Terminal</b> and press <kbd>Return</kbd>.</span></li>
-        <li><div class="num">3</div><b>Paste and run</b><span>Press <kbd>⌘ Cmd</kbd> + <kbd>V</kbd>, then <kbd>Return</kbd>. It takes a few seconds. Wait for <b>COPIED!</b></span></li>
-        <li><div class="num">4</div><b>Paste it back</b><span>Go back to where you got this link, click the reply box and press <kbd>⌘ Cmd</kbd> + <kbd>V</kbd>, then send.</span></li>
-      </ol>
-      <details class="src"><summary>See exactly what this command runs</summary><pre data-src="mac"></pre></details>
-    </div>
-
-    <div class="panel" id="p-lin" role="tabpanel" aria-labelledby="t-lin" hidden>
-      <ol class="steps">
-        <li class="go"><div class="num">1</div><b>Copy the command</b>
-          <button class="cta" data-copy="lin">Copy command</button>
-          <span>No download needed.</span></li>
-        <li><div class="num">2</div><b>Open Terminal</b><span>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>, or find Terminal in your apps.</span></li>
-        <li><div class="num">3</div><b>Paste and run</b><span>Paste with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> and press <kbd>Enter</kbd> (confirm the multi-line paste if asked). Type your computer password when it asks; it's needed for the serial number. If it says <b>COPIED</b> you're done; if not, select the lines it printed and copy them.</span></li>
-        <li><div class="num">4</div><b>Paste it back</b><span>Go back to where you got this link, click the reply box and press <kbd>Ctrl</kbd> + <kbd>V</kbd>, then send.</span></li>
-      </ol>
-      <details class="src"><summary>See exactly what this command runs</summary><pre data-src="lin"></pre></details>
-    </div>
-
-    <div class="status" id="status" role="status" aria-live="polite"></div>
-  </div>
-</section>
-
-<style>
-.what{border-bottom:1px solid var(--line)}
+/* What gets copied, help */
+.sub{margin-top:clamp(32px,4vw,48px);padding-top:clamp(28px,4vw,44px);border-top:1px solid var(--line)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:start}
 .list{margin:0;padding-left:20px;color:var(--soft)}
 .list li{margin-bottom:6px}
 .list b{color:var(--ink);font-weight:600}
-.sample{background:#061a2f;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--sky);margin:0}
+.sample{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--sky);margin:0}
 .note{font-size:13px;color:var(--soft);margin-top:8px}
+.help .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.help details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.help summary{cursor:pointer;font-weight:600;min-height:28px}
+.help details p{color:var(--soft);font-size:15px;margin:10px 0 0}
+
+/* Questions */
+.req{color:var(--err);font-weight:700}
+.optl{color:var(--dim);font-size:.82em;font-weight:400}
+.reqnote{color:var(--soft);font-size:15px;margin:-8px 0 0}
+/* Questions: a card per topic. Short questions sit two per row; label, field and error share row lines (subgrid) so fields line up. */
+.qs{display:grid;gap:18px;margin-top:22px}
+.card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:4px 28px 14px}
+.card>h3{grid-column:1/-1;padding:20px 0 4px;font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--sky)}
+.q{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:7px;margin:0;padding:10px 0;border:0}
+.q>label{align-self:end}
+.q.stack{display:block;grid-row:auto;grid-column:1/-1;padding:12px 0}
+.q legend{float:left;width:100%;padding:0}
+.q legend+*{clear:both}
+.q legend,.q>label{font-size:16px;font-weight:600;line-height:1.4}
+.q.stack legend,.q.stack>label{display:block;margin-bottom:10px}
+.q .ja{display:block;margin-top:1px;font-size:13px;line-height:1.5}
+.paste.bad{border-color:var(--err)}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{position:relative;display:flex}
+.opt span{display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 16px 8px 12px;border:1px solid var(--edge);border-radius:21px;color:var(--ink);font-size:15px;line-height:1.3}
+.q.bad .opt span{border-color:var(--err)}
+input[type=text],input[type=email],textarea,select{font:inherit;display:block;width:100%;min-height:46px;padding:10px 14px;background:var(--field);color:var(--ink);border:1px solid var(--edge);border-radius:10px}
+textarea{min-height:110px;resize:vertical}
+select{appearance:none;cursor:pointer;padding-right:44px;text-overflow:ellipsis;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238fd3ff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center}
+select:hover{border-color:var(--sky)}
+select.empty{color:#8ba9c6}
+select option{color:var(--ink);background:var(--field)}
+::placeholder{color:#8ba9c6;opacity:1}
+[aria-invalid=true]{border-color:var(--err)!important}
+.fielderr{color:var(--err);font-size:14px;font-weight:600;margin:0}
+.q.stack>.fielderr{margin-top:8px}
+.fielderr::before{content:"⚠ "}
+.opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opt input:hover+span{border-color:var(--sky)}
+.opt input:checked+span{background:var(--sky);border-color:var(--sky);color:var(--bg);font-weight:600}
+.opt input:focus-visible+span{outline:3px solid var(--sky);outline-offset:3px}
+.multi .opt span::before{content:"";flex:none;width:18px;height:18px;border:2px solid var(--edge);border-radius:5px}
+.multi .opt input:checked+span::before{content:"✓";border-color:var(--bg);display:grid;place-items:center;font:700 12px/1 sans-serif}
+.other{margin-top:12px;max-width:340px}
+@media (forced-colors:active){.opt input:checked+span{outline:3px solid Highlight}}
+
+.hint.ok{color:var(--sky)}
+.nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.nav .cta{margin:0;min-width:150px}
+.alert{margin-top:24px;padding:16px 18px;border:1px solid var(--err);border-radius:12px;background:#3a1530;color:#ffe3ea;overflow-wrap:anywhere}
+.alert:focus{outline:none}
+@media(max-width:860px){.steps,.help .grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+  .card{grid-template-columns:minmax(0,1fr);padding:2px 18px 10px}
+  .opt span{min-height:44px}
+  .other{max-width:none}
+  .progress{font-size:14px}.progress .ja{display:none}
+  .nav .cta,.nav .ghost{flex:1}
+}
 </style>
-<section class="band what">
-  <div class="wrap cols">
+</head>
+<body>
+<noscript><p style="padding:20px">Please turn on JavaScript to use this form.</p></noscript>
+<form id="form" novalidate autocomplete="off">
+<main class="band"><div class="wrap">
+
+<ol class="progress" id="progress" aria-label="Progress" hidden>
+  <li>1. You &amp; accounts <span class="ja" lang="ja">基本情報・アカウント</span></li>
+  <li>2. AI &amp; tools <span class="ja" lang="ja">AI・ツール</span></li>
+  <li>3. Computer &amp; security <span class="ja" lang="ja">PC・セキュリティ</span></li>
+</ol>
+
+<section data-screen="0">
+  <h1 tabindex="-1">APS Security Check</h1>
+  <p class="lede">About 4 minutes, mostly taps. Not sure? Choose Don't know.<br><span class="ja" lang="ja">約4分、ほとんどタップするだけです。わからない場合は「Don't know」を選んでください。</span></p>
+  <p class="lede">There are no wrong answers. Honest answers help us keep everyone safe.<br><span class="ja" lang="ja">間違った答えはありません。正直な回答が、みんなの安全につながります。</span></p>
+  <div class="box">
+    <h3>What we ask</h3>
+    <ol>
+      <li><span class="num">1</span><span>You &amp; accounts <span class="ja" lang="ja">基本情報・アカウント</span></span></li>
+      <li><span class="num">2</span><span>AI &amp; tools <span class="ja" lang="ja">AI・ツール</span></span></li>
+      <li><span class="num">3</span><span>Computer &amp; security <span class="ja" lang="ja">PC・セキュリティ</span></span></li>
+    </ol>
+  </div>
+  <button type="button" class="cta" id="start">Start</button>
+</section>
+
+<section data-screen="1" hidden>
+  <h2 tabindex="-1">You &amp; accounts <span class="ja" lang="ja">基本情報・アカウント</span></h2>
+  <p class="reqnote"><span class="req">*</span> Required. Not sure? Choose Don't know.</p>
+  <div class="qs" data-group="you"></div>
+  <div class="qs" data-group="client" id="client" hidden></div>
+</section>
+
+<section data-screen="2" hidden>
+  <h2 tabindex="-1">AI &amp; tools <span class="ja" lang="ja">AI・ツール</span></h2>
+  <p class="reqnote"><span class="req">*</span> Required. Not sure? Choose Don't know.</p>
+  <div class="qs" data-group="ai"></div>
+</section>
+
+<section data-screen="3" hidden>
+  <h2 tabindex="-1">Computer &amp; security <span class="ja" lang="ja">PC・セキュリティ</span></h2>
+  <p class="reqnote"><span class="req">*</span> Required. Not sure? Choose Don't know.</p>
+  <p class="lede">IT is updating its list of company computers. Copy one command, paste it into your computer's command window, and press Enter. It copies your computer's details for you, and then you paste them into the form on this page. Nothing to download or install.</p>
+
+  <div class="tabs" role="tablist" aria-label="Your operating system">
+    <button type="button" class="tab" role="tab" id="t-win" aria-controls="p-win" aria-selected="false">Windows</button>
+    <button type="button" class="tab" role="tab" id="t-mac" aria-controls="p-mac" aria-selected="false">Mac</button>
+    <button type="button" class="tab" role="tab" id="t-lin" aria-controls="p-lin" aria-selected="false">Linux</button>
+  </div>
+
+  <div class="panel" id="p-win" role="tabpanel" aria-labelledby="t-win">
+    <ol class="steps">
+      <li class="go"><div class="num">1</div><b>Copy the command</b>
+        <button type="button" class="cta" data-copy="win">Copy command</button>
+        <span>No download needed.</span></li>
+      <li><div class="num">2</div><b>Open PowerShell</b><span>Click <b>Start</b>, type <b>PowerShell</b> and press <kbd>Enter</kbd>. A blue or black window opens.</span></li>
+      <li><div class="num">3</div><b>Paste and run</b><span>Click inside the window, press <kbd>Ctrl</kbd> + <kbd>V</kbd> (or right-click), then press <kbd>Enter</kbd>. If it warns about pasting multiple lines, choose <b>Paste anyway</b>. Wait for <b>COPIED!</b></span></li>
+    </ol>
+    <details class="src"><summary>See exactly what this command runs</summary><pre data-src="win"></pre></details>
+  </div>
+
+  <div class="panel" id="p-mac" role="tabpanel" aria-labelledby="t-mac" hidden>
+    <ol class="steps">
+      <li class="go"><div class="num">1</div><b>Copy the command</b>
+        <button type="button" class="cta" data-copy="mac">Copy command</button>
+        <span>No download needed.</span></li>
+      <li><div class="num">2</div><b>Open Terminal</b><span>Press <kbd>⌘ Cmd</kbd> + <kbd>Space</kbd>, type <b>Terminal</b> and press <kbd>Return</kbd>.</span></li>
+      <li><div class="num">3</div><b>Paste and run</b><span>Press <kbd>⌘ Cmd</kbd> + <kbd>V</kbd>, then <kbd>Return</kbd>. It takes a few seconds. Wait for <b>COPIED!</b></span></li>
+    </ol>
+    <details class="src"><summary>See exactly what this command runs</summary><pre data-src="mac"></pre></details>
+  </div>
+
+  <div class="panel" id="p-lin" role="tabpanel" aria-labelledby="t-lin" hidden>
+    <ol class="steps">
+      <li class="go"><div class="num">1</div><b>Copy the command</b>
+        <button type="button" class="cta" data-copy="lin">Copy command</button>
+        <span>No download needed.</span></li>
+      <li><div class="num">2</div><b>Open Terminal</b><span>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>, or find Terminal in your apps.</span></li>
+      <li><div class="num">3</div><b>Paste and run</b><span>Paste with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> and press <kbd>Enter</kbd> (confirm the multi-line paste if asked). Type your computer password when it asks; it's needed for the serial number. If it says <b>COPIED</b> you're done; if not, select the lines it printed and copy them.</span></li>
+    </ol>
+    <details class="src"><summary>See exactly what this command runs</summary><pre data-src="lin"></pre></details>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <div class="paste" id="paste-card"><div class="num">4</div><b>Paste it here</b></div>
+  <button type="button" class="link" id="manual-link" aria-expanded="false" aria-controls="manual">Can't run the command? Type the details instead <span class="ja" lang="ja">コマンドを実行できない場合は手入力</span></button>
+  <div class="qs" data-group="manual" id="manual" style="margin-top:10px" hidden></div>
+
+  <div class="sub cols">
     <div>
       <h2>What gets copied</h2>
       <ul class="list">
@@ -124,7 +241,7 @@ kbd{font:600 14px/1 "Hanken Grotesk",sans-serif;background:var(--line);border-ra
         <li><b>Hardware:</b> processor, memory, disks and free space, graphics card</li>
         <li><b>Network:</b> network hardware (MAC) addresses and local IP addresses</li>
       </ul>
-      <p style="margin-top:14px">The command only reads this information. It doesn't change or install anything, and it doesn't send anything over the internet. Nothing leaves your computer until you paste it yourself.</p>
+      <p style="margin-top:14px">It doesn't change or install anything. The command only reads this information and copies it. Nothing leaves your computer until you press Submit on this page. Then your answers and the pasted details are sent to APS IT's private sheet.</p>
     </div>
     <div>
       <pre class="sample">Computer Name: LAPTOP-7KQ2M
@@ -142,23 +259,14 @@ Disks: Samsung PM9A1 512 GB SSD NVMe
       <p class="note">Example only. Yours shows your own computer's details.</p>
     </div>
   </div>
-</section>
 
-<style>
-.help .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.help details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.help summary{cursor:pointer;font-weight:600;min-height:28px}
-.help details p{color:var(--soft);font-size:15px;margin:10px 0 0}
-@media(max-width:860px){.help .grid{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band help">
-  <div class="wrap">
+  <div class="sub help">
     <h2>If something goes wrong</h2>
     <div class="grid">
       <details><summary>The Copy button does nothing</summary>
         <p>Open this link in a regular browser on your computer, such as Chrome, Edge or Safari, instead of a chat app's built-in viewer or a phone. Then click <b>Copy command</b> again.</p></details>
       <details><summary>Nothing pasted</summary>
-        <p>Wait for the <b>COPIED</b> message before you paste. If it never appears, select the lines the window printed, copy them, and paste them where you got this link.</p></details>
+        <p>Wait for the <b>COPIED</b> message before you paste. If it never appears, select the lines the window printed, copy them, and paste them into the box in step 4 on this page.</p></details>
       <details><summary>Windows: it says "is not recognized"</summary>
         <p>You opened Command Prompt instead of PowerShell. Type <b>powershell</b>, press Enter, then paste the command again.</p></details>
       <details><summary>I see red error text</summary>
@@ -166,10 +274,35 @@ Disks: Samsung PM9A1 512 GB SSD NVMe
     </div>
     <p style="margin-top:18px;color:var(--soft)">Still stuck? Reply where you got this link and IT will help.</p>
   </div>
+
+  <div class="sub">
+    <h2 style="margin:0">A few more questions about this computer</h2>
+    <div class="qs" data-group="computer"></div>
+  </div>
 </section>
+
+<section data-screen="4" hidden>
+  <h1 tabindex="-1">Response submitted</h1>
+  <p class="lede" lang="ja">ご協力ありがとうございました</p>
+  <p class="lede" id="done-who"></p>
+  <p class="lede">Do you use another computer for APS work? Please submit that one too.</p>
+  <button type="button" class="cta" id="another" style="margin-top:18px">Submit another computer</button>
+</section>
+
+<div class="alert" id="alert" role="alert" tabindex="-1" hidden></div>
+<div class="nav" id="nav" hidden>
+  <button type="button" class="ghost" id="back">Back</button>
+  <button type="button" class="cta" id="next">Next</button>
+</div>
+
+</div></main>
+</form>
 
 <script>
 {
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxH42E27HvMCflE6MPUJHMjDTkTMt5F6OVz6Wxky2viPD1Bxtah2OochcGCgseQsAWc9w/exec';
+
+// The copy commands. Do not edit these by hand.
 const CMDS = {
   win: "& {\n$ErrorActionPreference = 'SilentlyContinue'\nfunction Join-Vals($v) { (@($v) | Where-Object { $_ -and \"$_\".Trim() } | ForEach-Object { \"$_\".Trim() }) -join '; ' }\nfunction Or-Unknown($v) { if ($v -and \"$v\".Trim()) { \"$v\".Trim() } else { 'Unknown' } }\nfunction Get-DeviceType([int[]]$types) {\n    foreach ($t in $types) {\n        if (@(8,9,10,11,12,14,18,21,30,31,32) -contains $t) { return 'Laptop' }\n        if (@(3,4,5,6,7,13,15,16,24,34,35,36) -contains $t) { return 'Desktop' }\n        if (@(17,23,25,28,29) -contains $t)                 { return 'Server' }\n    }\n    return 'Other'\n}\nWrite-Host \"Collecting machine information, please wait...\" -ForegroundColor Cyan\n$os   = Get-CimInstance Win32_OperatingSystem\n$cs   = Get-CimInstance Win32_ComputerSystem\n$bios = Get-CimInstance Win32_BIOS\n$enc  = Get-CimInstance Win32_SystemEnclosure\n$cpu  = @(Get-CimInstance Win32_Processor)\n$cv   = Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'\n$ramBytes = (Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum).Sum\nif (-not $ramBytes) { $ramBytes = $cs.TotalPhysicalMemory }\n$disks = Get-PhysicalDisk | ForEach-Object {\n    \"{0} {1} GB {2} {3}\" -f $_.FriendlyName, [math]::Round($_.Size / 1GB), $_.MediaType, $_.BusType\n}\nif (-not $disks) {\n    $disks = Get-CimInstance Win32_DiskDrive | ForEach-Object {\n        \"{0} {1} GB {2}\" -f $_.Model, [math]::Round($_.Size / 1GB), $_.InterfaceType\n    }\n}\n$sysDrive = Get-CimInstance Win32_LogicalDisk -Filter \"DeviceID='$($env:SystemDrive)'\"\n$sysDriveText = if ($sysDrive) {\n    \"{0} {1} GB total, {2} GB free\" -f $sysDrive.DeviceID, [math]::Round($sysDrive.Size / 1GB), [math]::Round($sysDrive.FreeSpace / 1GB)\n}\n$nics = Get-CimInstance Win32_NetworkAdapterConfiguration -Filter \"IPEnabled=True\"\n$macs = $nics | ForEach-Object { \"$($_.Description) $($_.MACAddress)\" }\n$ips  = $nics | ForEach-Object { $_.IPAddress } | Where-Object { $_ -notmatch ':' }\n$osVersion = $cv.DisplayVersion\nif (-not $osVersion) { $osVersion = $cv.ReleaseId }\n$osBuild = if ($cv.UBR) { \"$($os.BuildNumber).$($cv.UBR)\" } else { $os.BuildNumber }\n$info = [ordered]@{\n    'Collected'     = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss zzz')\n    'Computer Name' = $env:COMPUTERNAME\n    'User'          = \"$env:USERDOMAIN\\$env:USERNAME\"\n    'OS'            = $os.Caption\n    'OS Version'    = $osVersion\n    'OS Build'      = $osBuild\n    'Kernel'        = $os.Version\n    'Architecture'  = $os.OSArchitecture\n    'Device Type'   = Get-DeviceType $enc.ChassisTypes\n    'Manufacturer'  = $cs.Manufacturer\n    'Model'         = $cs.Model\n    'Serial Number' = $bios.SerialNumber\n    'CPU'           = Join-Vals ($cpu | ForEach-Object { $_.Name })\n    'CPU Cores'     = ($cpu | Measure-Object -Property NumberOfCores -Sum).Sum\n    'CPU Threads'   = ($cpu | Measure-Object -Property NumberOfLogicalProcessors -Sum).Sum\n    'RAM (GB)'      = [math]::Round($ramBytes / 1GB)\n    'Disks'         = Join-Vals $disks\n    'System Drive'  = $sysDriveText\n    'GPU'           = Join-Vals (Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name })\n    'MAC Addresses' = Join-Vals $macs\n    'IP Addresses'  = Join-Vals $ips\n}\n$lines = foreach ($k in $info.Keys) { \"{0}: {1}\" -f $k, (Or-Unknown $info[$k]) }\n$report = (@('```') + $lines + @('```')) -join \"`r`n\"\n$copied = $false\ntry { Set-Clipboard -Value $report -ErrorAction Stop; $copied = $true } catch {\n    try { $report | clip.exe; $copied = $true } catch {}\n}\nWrite-Host \"\"\n$lines | ForEach-Object { Write-Host $_ }\nWrite-Host \"\"\nif ($copied) {\n    Write-Host \"==========================================================\" -ForegroundColor Green\n    Write-Host \"  COPIED! Now paste it (Ctrl+V) where you got the link.\" -ForegroundColor Green\n    Write-Host \"==========================================================\" -ForegroundColor Green\n} else {\n    Write-Host \"Could not copy automatically. Select the lines above, copy them,\" -ForegroundColor Yellow\n    Write-Host \"and paste them where you got the link.\" -ForegroundColor Yellow\n}\n}\n",
   mac: "echo 'IyEvYmluL2Jhc2gKIyBDb2xsZWN0IG1hY2hpbmUgaW5mb3JtYXRpb24gKG1hY09TKS4gUmVhZC1vbmx5LCBubyBuZXR3b3JrIGFjY2Vzcywgbm8gYWRtaW4gbmVlZGVkLgojIFRoZSBwYWdlIHJ1bnMgaXQgYXM6IGVjaG8gJzxiYXNlNjQgb2YgdGhpcyBmaWxlPicgfCBiYXNlNjQgLS1kZWNvZGUgfCBiYXNoICAod29ya3MgaW4gYW55IHNoZWxsKQpleHBvcnQgTENfQUxMPUMKIyB2YWx1ZSBhZnRlciAiTGFiZWw6IiBvbiB0aGUgZmlyc3QgbWF0Y2hpbmcgbGluZQpmKCkgeyBwcmludGYgJyVzXG4nICIkMSIgfCBhd2sgLXYgaz0iJDIiICd7aT1pbmRleCgkMCwiOiIpOyBpZihpKXtsPXN1YnN0cigkMCwxLGktMSk7IGdzdWIoL15bIFx0XSt8WyBcdF0rJC8sIiIsbCk7IGlmKGw9PWspe3Y9c3Vic3RyKCQwLGkrMSk7IGdzdWIoL15bIFx0XSt8WyBcdF0rJC8sIiIsdik7IHByaW50IHY7IGV4aXR9fX0nOyB9CiMgdmFsdWVzIGFmdGVyICJMYWJlbDoiIG9uIGV2ZXJ5IG1hdGNoaW5nIGxpbmUsIGpvaW5lZCB3aXRoICI7ICIKZmEoKSB7IHByaW50ZiAnJXNcbicgIiQxIiB8IGF3ayAtdiBrPSIkMiIgJ3tpPWluZGV4KCQwLCI6Iik7IGlmKGkpe2w9c3Vic3RyKCQwLDEsaS0xKTsgZ3N1YigvXlsgXHRdK3xbIFx0XSskLywiIixsKTsgaWYobD09ayl7dj1zdWJzdHIoJDAsaSsxKTsgZ3N1YigvXlsgXHRdK3xbIFx0XSskLywiIix2KTsgaWYodiE9IiIpIG89KG89PSIiP3Y6byI7ICJ2KX19fSBFTkR7cHJpbnQgb30nOyB9CmJwKCkgeyBzZWQgJ3MvICguKi8vJzsgfQplY2hvICJDb2xsZWN0aW5nIG1hY2hpbmUgaW5mb3JtYXRpb24sIHBsZWFzZSB3YWl0Li4uIiA+JjIKSFc9IiQoc3lzdGVtX3Byb2ZpbGVyIFNQSGFyZHdhcmVEYXRhVHlwZSAyPi9kZXYvbnVsbCkiCkdGWD0iJChzeXN0ZW1fcHJvZmlsZXIgU1BEaXNwbGF5c0RhdGFUeXBlIDI+L2Rldi9udWxsKSIKRElTSzA9IiQoZGlza3V0aWwgaW5mbyBkaXNrMCAyPi9kZXYvbnVsbCkiClJPT1Q9IiQoZGlza3V0aWwgaW5mbyAvIDI+L2Rldi9udWxsKSIKTU9ERUxfTkFNRT0iJChmICIkSFciICJNb2RlbCBOYW1lIikiCk1PREVMX0lEPSIkKGYgIiRIVyIgIk1vZGVsIElkZW50aWZpZXIiKSIKY2FzZSAiJE1PREVMX05BTUUiIGluICpNYWNCb29rKikgREVWSUNFX1RZUEU9IkxhcHRvcCIgOzsgIiIpIERFVklDRV9UWVBFPSIiIDs7ICopIERFVklDRV9UWVBFPSJEZXNrdG9wIiA7OyBlc2FjCmNhc2UgIiQoZiAiJERJU0swIiAiU29saWQgU3RhdGUiKSIgaW4gWWVzKSBLSU5EPSJTU0QiIDs7IE5vKSBLSU5EPSJIREQiIDs7ICopIEtJTkQ9IiIgOzsgZXNhYwpESVNLUz0iJChlY2hvICIkKGYgIiRESVNLMCIgIkRldmljZSAvIE1lZGlhIE5hbWUiKSAkKGYgIiRESVNLMCIgIkRpc2sgU2l6ZSIgfCBicCkgJEtJTkQgJChmICIkRElTSzAiICJQcm90b2NvbCIpIiB8IHNlZCAncy8gICovIC9nO3MvXiAvLztzLyAkLy8nKSIKVE9UQUw9IiQoZiAiJFJPT1QiICJDb250YWluZXIgVG90YWwgU3BhY2UiIHwgYnApIjsgWyAteiAiJFRPVEFMIiBdICYmIFRPVEFMPSIkKGYgIiRST09UIiAiVm9sdW1lIFRvdGFsIFNwYWNlIiB8IGJwKSIKRlJFRT0iJChmICIkUk9PVCIgIkNvbnRhaW5lciBGcmVlIFNwYWNlIiB8IGJwKSI7ICAgWyAteiAiJEZSRUUiIF0gICYmIEZSRUU9IiQoZiAiJFJPT1QiICJWb2x1bWUgRnJlZSBTcGFjZSIgfCBicCkiCk1FTV9CWVRFUz0iJChzeXNjdGwgLW4gaHcubWVtc2l6ZSAyPi9kZXYvbnVsbCkiCm91dCgpIHsgcHJpbnRmICclczogJXNcbicgIiQxIiAiJHsyOi1Vbmtub3dufSI7IH0KUkVQT1JUPSIkKApvdXQgIkNvbGxlY3RlZCIgICAgICIkKGRhdGUgJyslWS0lbS0lZCAlSDolTTolUyAleicpIgpvdXQgIkNvbXB1dGVyIE5hbWUiICIkKHNjdXRpbCAtLWdldCBDb21wdXRlck5hbWUgMj4vZGV2L251bGwpIgpvdXQgIlVzZXIiICAgICAgICAgICIkKGlkIC11bikgKCQoaWQgLUYgMj4vZGV2L251bGwpKSIKb3V0ICJPUyIgICAgICAgICAgICAiJChzd192ZXJzIC1wcm9kdWN0TmFtZSkiCm91dCAiT1MgVmVyc2lvbiIgICAgIiQoc3dfdmVycyAtcHJvZHVjdFZlcnNpb24pIgpvdXQgIk9TIEJ1aWxkIiAgICAgICIkKHN3X3ZlcnMgLWJ1aWxkVmVyc2lvbikiCm91dCAiS2VybmVsIiAgICAgICAgIkRhcndpbiAkKHVuYW1lIC1yKSIKb3V0ICJBcmNoaXRlY3R1cmUiICAiJCh1bmFtZSAtbSkiCm91dCAiRGV2aWNlIFR5cGUiICAgIiRERVZJQ0VfVFlQRSIKb3V0ICJNYW51ZmFjdHVyZXIiICAiQXBwbGUiCm91dCAiTW9kZWwiICAgICAgICAgIiRNT0RFTF9OQU1FJHtNT0RFTF9JRDorICgkTU9ERUxfSUQpfSIKb3V0ICJTZXJpYWwgTnVtYmVyIiAiJChmICIkSFciICJTZXJpYWwgTnVtYmVyIChzeXN0ZW0pIikiCm91dCAiQ1BVIiAgICAgICAgICAgIiQoc3lzY3RsIC1uIG1hY2hkZXAuY3B1LmJyYW5kX3N0cmluZyAyPi9kZXYvbnVsbCkiCm91dCAiQ1BVIENvcmVzIiAgICAgIiQoc3lzY3RsIC1uIGh3LnBoeXNpY2FsY3B1IDI+L2Rldi9udWxsKSIKb3V0ICJDUFUgVGhyZWFkcyIgICAiJChzeXNjdGwgLW4gaHcubG9naWNhbGNwdSAyPi9kZXYvbnVsbCkiCm91dCAiUkFNIChHQikiICAgICAgIiR7TUVNX0JZVEVTOiskKChNRU1fQllURVMgLyAxMDczNzQxODI0KSl9IgpvdXQgIkRpc2tzIiAgICAgICAgICIkRElTS1MiCm91dCAiU3lzdGVtIERyaXZlIiAgIiR7VE9UQUw6Ky8gJFRPVEFMIHRvdGFsLCAkRlJFRSBmcmVlfSIKb3V0ICJHUFUiICAgICAgICAgICAiJChmYSAiJEdGWCIgIkNoaXBzZXQgTW9kZWwiKSIKb3V0ICJNQUMgQWRkcmVzc2VzIiAiJChuZXR3b3Jrc2V0dXAgLWxpc3RhbGxoYXJkd2FyZXBvcnRzIDI+L2Rldi9udWxsIHwgYXdrICcvXkhhcmR3YXJlIFBvcnQve3A9c3Vic3RyKCQwLDE2KX0gL15FdGhlcm5ldCBBZGRyZXNzLyAmJiAkMyB+IC86LyB7cHJpbnQgcCwgJDN9JyB8IHBhc3RlIC1zZCAnOycgLSB8IHNlZCAncy87LzsgL2cnKSIKb3V0ICJJUCBBZGRyZXNzZXMiICAiJChpZmNvbmZpZyAyPi9kZXYvbnVsbCB8IGF3ayAnL2luZXQgLyAmJiAkMiB+IC9eMTI3XC4vIHtuZXh0fSAvaW5ldCAvIHtwcmludCAkMn0nIHwgcGFzdGUgLXNkICc7JyAtIHwgc2VkICdzLzsvOyAvZycpIgopIgplY2hvOyBwcmludGYgJyVzXG4nICIkUkVQT1JUIjsgZWNobwppZiBwcmludGYgJ2BgYFxuJXNcbmBgYCcgIiRSRVBPUlQiIHwgcGJjb3B5IDI+L2Rldi9udWxsOyB0aGVuCiAgZWNobyAiPj4+IENPUElFRCEgTm93IHBhc3RlIGl0IChDbWQrVikgd2hlcmUgeW91IGdvdCB0aGUgbGluay4iCmVsc2UKICBlY2hvICI+Pj4gU2VsZWN0IHRoZSBsaW5lcyBhYm92ZSwgY29weSB0aGVtIChDbWQrQyksIGFuZCBwYXN0ZSB0aGVtIHdoZXJlIHlvdSBnb3QgdGhlIGxpbmsuIgpmaQo=' | base64 --decode | bash\n",
@@ -179,21 +312,286 @@ const SRC = {win: "& {\n$ErrorActionPreference = 'SilentlyContinue'\nfunction Jo
 for (const p of document.querySelectorAll('[data-src]')) p.textContent = SRC[p.dataset.src];
 const NEXT = {win: 'Now open PowerShell (step 2).', mac: 'Now open Terminal (step 2).', lin: 'Now open Terminal (step 2).'};
 
-const status = document.getElementById('status');
-const say = (msg, err) => { status.textContent = msg; status.classList.toggle('err', !!err); };
+// Questions. `key` is the sheet column header, and option texts are checked by the sheet:
+// changing either one here without changing the sheet makes submissions fail.
+const QUESTIONS = {
+  you: [
+    {"key": "Full name", "en": "Full name", "ja": "氏名", "type": "text", "placeholder": "e.g. Taro Yamada", "required": true, "section": "About you"},
+    {"key": "Email", "en": "Email", "ja": "メールアドレス", "type": "email", "placeholder": "e.g. name@aps-partners.com", "required": true},
+    {"key": "Location", "en": "Where are you based?", "ja": "勤務地", "type": "single", "options": ["Dhaka", "Tokyo", "Japan – other city", "Other"]},
+    {"key": "Role", "en": "Role", "ja": "職種・役割", "type": "text", "placeholder": "e.g. backend developer, project manager"},
+    {"key": "Work type", "en": "How do you work with APS?", "ja": "雇用形態", "type": "single", "options": ["Employee", "Contractor or freelancer", "Through a partner company", "Don't know"]},
+    {"key": "GitHub username", "en": "GitHub username", "ja": "GitHubユーザー名", "type": "text", "placeholder": "e.g. octocat"},
+    {"key": "APS tools used (comma separated)", "en": "Which APS tools do you use? (not AI tools)", "ja": "使用しているAPSツール（複数選択可）", "type": "multi", "section": "Tools and access", "options": ["Google Workspace", "Slack", "GitHub", "GitLab", "Backlog", "Box", "AWS", "Google Cloud", "Azure", "Figma", "Notion"]},
+    {"key": "Admin on (comma separated, or No)", "en": "Are you an admin on any APS system?", "ja": "管理者権限を持つツール（複数選択可）", "type": "multi", "exclusive": "No", "options": ["No", "Google Workspace", "GitHub org", "AWS", "Google Cloud", "Azure", "Slack", "Don't know"]},
+    {"key": "Shared logins (comma separated, or No)", "en": "Do you share a login (same username and password) with anyone? Never write passwords.", "ja": "共有ログインの使用（複数選択可）", "type": "multi", "exclusive": "No", "options": ["No", "GitHub", "AWS / cloud console", "Google account", "Client system", "Test / demo account", "Social media"]},
+    {"key": "Logs in to client systems", "en": "Do you log in to any client's systems?", "ja": "クライアントのシステムにログインしますか？", "type": "single", "options": ["Yes", "No", "Don't know"]}
+  ],
+  client: [
+    {"key": "Client names", "en": "Which client(s)?", "ja": "クライアント名", "type": "text", "placeholder": "e.g. Client A, Client B", "section": "Client systems"},
+    {"key": "Client tools used (comma separated)", "en": "Which client tools do you use?", "ja": "使用しているクライアントツール（複数選択可）", "type": "multi", "options": ["GitHub", "GitLab", "Bitbucket", "Box", "Google Drive", "SharePoint / OneDrive", "Backlog", "Jira / Confluence", "Slack", "Microsoft Teams", "Email account", "VPN", "Remote / virtual desktop", "Cloud console"]},
+    {"key": "Computer used for client work", "en": "Which computer do you use for client work?", "ja": "クライアント業務に使用するPC", "type": "single", "options": ["APS computer only", "Personal computer only", "Both", "Don't know"]},
+    {"key": "Copies client files elsewhere", "en": "Do you ever copy client files or code somewhere else?", "ja": "クライアントのファイルを別の場所にコピーしますか？", "type": "single", "options": ["No", "Sometimes", "Yes", "Don't know"]},
+    {"key": "Client security rules", "en": "Has the client given you security rules?", "ja": "クライアントのセキュリティ規定はありますか？", "type": "single", "options": ["Yes, written", "Yes, verbally", "No", "Don't know"]}
+  ],
+  ai: [
+    {"key": "ChatGPT account", "en": "ChatGPT account", "ja": "ChatGPTアカウント", "type": "single", "section": "AI accounts", "options": ["Don't use", "APS account", "Personal free account", "Personal paid account"]},
+    {"key": "Claude account", "en": "Claude account", "ja": "Claudeアカウント", "type": "single", "options": ["Don't use", "APS account", "Personal free account", "Personal paid account"]},
+    {"key": "Gemini account", "en": "Gemini account", "ja": "Geminiアカウント", "type": "single", "options": ["Don't use", "APS account", "Personal free account", "Personal paid account"]},
+    {"key": "Copilot account", "en": "Copilot account", "ja": "Copilotアカウント", "type": "single", "options": ["Don't use", "APS account", "Personal free account", "Personal paid account"]},
+    {"key": "Cursor account", "en": "Cursor account", "ja": "Cursorアカウント", "type": "single", "options": ["Don't use", "APS account", "Personal free account", "Personal paid account"]},
+    {"key": "Puts into AI (comma separated)", "en": "What do you put into AI tools?", "ja": "AIに入力する内容（複数選択可）", "type": "multi", "exclusive": "Nothing work-related", "section": "What goes into AI", "options": ["Nothing work-related", "General questions only", "APS source code", "APS documents", "Client source code", "Client documents or data", "People's personal data", "Passwords or API keys"]},
+    {"key": "Personal AI training turned off", "en": "In your personal AI account, did you turn off \"use my chats to train AI\"?", "ja": "個人AIの学習（トレーニング）設定はオフですか？", "type": "single", "options": ["Yes, it's off", "No, still on", "Don't know", "No personal AI account"]},
+    {"key": "Other AI tools (comma separated, or No)", "en": "Other AI tools that can read your files or code", "ja": "その他のAIツール（複数選択可）", "type": "multi", "exclusive": "No", "section": "Other tools", "options": ["No", "Claude Code", "Windsurf", "OpenAI Codex", "Gemini CLI", "AI browser extension"]},
+    {"key": "AI meeting recorder (comma separated, or No)", "en": "AI meeting recorder or note-taker", "ja": "AI議事録ツール（複数選択可）", "type": "multi", "exclusive": "No", "options": ["No", "Otter", "Fireflies", "tl;dv", "Zoom AI", "Gemini notes", "Teams Copilot"]},
+    {"key": "Personal tools for work (comma separated, or No)", "en": "Personal tools you use for work", "ja": "業務で使う個人ツール（複数選択可）", "type": "multi", "exclusive": "No", "options": ["No", "Personal email", "Personal cloud storage", "Personal GitHub", "WhatsApp / LINE / Telegram", "Password manager"]}
+  ],
+  paste: [
+    {"key": "Device command result", "en": "Paste your computer's details here", "ja": "端末コマンドの実行結果", "type": "textarea", "placeholder": "Paste the command output here…"}
+  ],
+  manual: [
+    {"key": "Computer model", "en": "Computer model", "ja": "PCの機種・モデル", "type": "text", "placeholder": "e.g. MacBook Air M2 / ThinkPad X1", "section": "Computer details"},
+    {"key": "Device name or serial", "en": "Device name or serial", "ja": "端末名またはシリアル番号", "type": "text", "placeholder": "e.g. C02XXXXXXX"},
+    {"key": "Operating system", "en": "Operating system", "ja": "OS（オペレーティングシステム）", "type": "single", "options": ["macOS", "Windows", "Linux", "Other"]},
+    {"key": "OS version", "en": "OS version", "ja": "OSのバージョン", "type": "text", "placeholder": "e.g. Windows 11 24H2 / macOS 15.2"}
+  ],
+  computer: [
+    {"key": "Computer owner", "en": "Who owns this computer?", "ja": "PCの所有者", "type": "single", "section": "Security settings", "options": ["APS / company", "Client", "Me (personal)"]},
+    {"key": "Disk encryption on", "en": "Is disk encryption on? (BitLocker / FileVault)", "ja": "ディスクの暗号化は有効ですか？", "type": "single", "options": ["Yes", "No", "Don't know"]},
+    {"key": "Firewall on", "en": "Is the firewall on?", "ja": "ファイアウォールは有効ですか？", "type": "single", "options": ["Yes", "No", "Don't know"]},
+    {"key": "Auto OS updates on", "en": "Are automatic system updates on?", "ja": "OSの自動更新は有効ですか？", "type": "single", "options": ["Yes", "No", "Don't know"]},
+    {"key": "Unlock password", "en": "Do you need a password, PIN or fingerprint to unlock this computer? Never type your password here.", "ja": "ロック解除にパスワード等が必要ですか？", "type": "single", "options": ["Yes", "No", "Don't know"]},
+    {"key": "Screen lock after", "en": "The screen locks by itself after…", "ja": "自動画面ロックまでの時間", "type": "single", "options": ["5 min or less", "6–15 min", "Over 15 min", "Never", "Don't know"]},
+    {"key": "Antivirus", "en": "Antivirus", "ja": "ウイルス対策ソフト", "type": "single", "options": ["Built-in (Defender / XProtect)", "Other antivirus", "None", "Don't know"]},
+    {"key": "Others use this computer", "en": "Does anyone else use this computer?", "ja": "他の人もこのPCを使いますか？", "type": "single", "section": "How this computer is used", "options": ["No", "Yes"]},
+    {"key": "Remote-access apps", "en": "Are remote-access apps installed? (TeamViewer, AnyDesk, etc.)", "ja": "リモートアクセスアプリはありますか？", "type": "single", "options": ["Yes", "No", "Don't know"]},
+    {"key": "Computer also used for (comma separated)", "en": "This computer is also used for…", "ja": "このPCの他の用途（複数選択可）", "type": "multi", "options": ["Personal use", "Other employer or client", "Family members"]},
+    {"key": "Other computers for APS work", "en": "How many other computers do you use for APS work?", "ja": "APS業務で使う他のPCの台数", "type": "single", "options": ["None", "1", "2", "3 or more"]},
+    {"key": "Notes", "en": "Anything else we should know?", "ja": "その他", "type": "textarea"}
+  ]
+};
+
+// Per-field rules: length limit, keyboard and autofill hints, tidy-up (clean) and check (returns an error text or '').
+const FIELD = {
+  'Full name': {max: 100, auto: 'name', caps: 'words', clean: v => v.replace(/\s+/g, ' '),
+    empty: 'Enter your full name.',
+    check: v => v.length < 2 ? 'Full name must be 2 characters or more.' : /@|^[\d\s]+$/.test(v) ? 'Enter your name, not an email address or a number.' : ''},
+  'Email': {max: 254, auto: 'email', mode: 'email', clean: v => v.replace(/\s+/g, ''),
+    empty: 'Enter your email address.',
+    check: v => !/^[^\s@]+@([a-z\d-]+\.)+[a-z]{2,}$/i.test(v) || v.includes('..') ? 'Enter an email address in the correct format, like name@aps-partners.com.' :
+      /@aps-partners\.com$/i.test(v) ? '' : 'Use your work email, ending in @aps-partners.com.'},  // the sheet's script rejects other addresses
+  'Role': {max: 100, spell: true, caps: 'sentences'},
+  'GitHub username': {max: 100,
+    clean: v => v.replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, ''),
+    check: v => /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(v) ? '' : 'Enter a GitHub username using only letters, numbers and hyphens, like octocat.'},
+  'Client names': {max: 200, caps: 'words'},
+  'Computer model': {empty: 'Enter the computer model.'},
+  'Device name or serial': {caps: 'characters', empty: 'Enter the device name or serial number.'},
+  'OS version': {empty: 'Enter the OS version.'},
+  'Device command result': {max: 20000,
+    empty: 'Paste the command result here. If you can’t run the command, choose “Can’t run the command?” below.',
+    check: v => /base64 --decode|\$ErrorActionPreference/.test(v) ? 'This is the command itself, not its result. Run it in PowerShell or Terminal first (steps 2 and 3), wait for COPIED, then paste here.' : ''},
+  'Notes': {max: 2000, spell: true, caps: 'sentences'},
+};
+const STEP = {you: 1, client: 1, ai: 2, paste: 3, manual: 3, computer: 3};
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in n ? n[k] = v : n.setAttribute(k, v);
+  n.append(...kids);
+  return n;
+};
+
+// Which questions must be answered. The rest are marked "(optional)".
+const mustAnswer = q => q.type === 'single' || !!q.exclusive || q.group === 'manual' ||
+  ['Full name', 'Email', 'Device command result'].includes(q.key);
+
+// Build the questions. Each gets read() → value to send (empty when unanswered), clear(),
+// valid() → checks it and shows or clears the red message under it, and focus().
+const all = [];
+const byKey = {};
+function build(q, group) {
+  const id = 'q' + all.length;
+  const must = mustAnswer(q);
+  const label = [q.en + ' ',
+    must ? el('span', {className: 'req', title: 'Required', 'aria-hidden': 'true', textContent: '*'})
+         : el('span', {className: 'optl', textContent: '(optional)'}),
+    el('span', {className: 'ja', lang: 'ja', textContent: q.ja})];
+  const err = el('p', {className: 'fielderr', id: id + 'e', hidden: true});
+  let node, control, problem;  // problem() returns the error text, or '' when the answer is fine
+  if (q.type === 'single') {
+    const select = control = el('select', {id, name: id}, el('option', {value: '', textContent: 'Choose…'}),
+      ...q.options.map(o => el('option', {value: o, textContent: o})));
+    const paint = () => select.classList.toggle('empty', !select.value);
+    select.addEventListener('change', () => { paint(); q.fail(''); });
+    paint();
+    node = el('div', {className: 'q'}, el('label', {htmlFor: id}, ...label), select, err);
+    q.read = () => select.value;
+    q.clear = () => { select.value = ''; paint(); };
+    problem = () => select.value ? '' : 'Choose an answer.';
+  } else if (q.type === 'multi') {
+    const inputs = [];
+    const tile = (text, value) => {
+      const input = el('input', {type: 'checkbox', name: id, value});
+      inputs.push(input);
+      return el('label', {className: 'opt'}, input, el('span', {textContent: text}));
+    };
+    const opts = el('div', {className: 'opts multi'}, ...q.options.map(o => tile(o, o)));
+    opts.append(tile('+ Other', ''));
+    const other = inputs[inputs.length - 1];
+    const text = el('input', {type: 'text', placeholder: 'Type it here', 'aria-label': 'Other: ' + q.en, maxLength: 60, autocomplete: 'off', enterKeyHint: 'done'});
+    const box = el('div', {className: 'other', hidden: true}, text);
+    node = el('fieldset', {className: 'q stack'}, el('legend', {}, ...label), opts, box, err);
+    const sync = () => { box.hidden = !other.checked; };
+    for (const i of inputs) i.addEventListener('change', () => {
+      if (i.checked && q.exclusive) {
+        const solo = i.value === q.exclusive;
+        for (const j of inputs) if (j !== i && (solo || j.value === q.exclusive)) j.checked = false;
+      }
+      sync();
+      q.fail('');
+      if (i === other && other.checked) text.focus();
+    });
+    text.addEventListener('input', () => q.fail(''));
+    q.read = () => inputs.filter(i => i.checked).map(i => i === other ? text.value.trim() : i.value).filter(Boolean);
+    q.clear = () => { for (const i of inputs) i.checked = false; text.value = ''; sync(); };
+    q.focus = () => (other.checked && !text.value.trim() ? text : inputs[0]).focus();
+    problem = () => other.checked && !text.value.trim() ? 'Type your other answer, or untick “+ Other”.' :
+      must && !q.read().length ? `Choose at least one option. If none apply, choose “${q.exclusive}”.` : '';
+  } else {
+    const input = control = q.type === 'textarea' ? el('textarea', {id}) : el('input', {type: q.type, id});
+    const f = FIELD[q.key] || {};
+    input.placeholder = q.placeholder || '';
+    input.name = id;
+    input.maxLength = f.max || 100;
+    input.autocomplete = f.auto || 'off';
+    input.spellcheck = !!f.spell;
+    input.setAttribute('autocapitalize', f.caps || 'none');
+    input.setAttribute('autocorrect', f.spell ? 'on' : 'off');
+    if (f.mode) input.inputMode = f.mode;
+    if (q.type !== 'textarea') input.enterKeyHint = 'next';
+    node = el('div', {className: q.type === 'textarea' ? 'q stack' : 'q'}, el('label', {htmlFor: id}, ...label), input, err);
+    q.read = () => input.value.trim();
+    q.clear = () => { input.value = ''; };
+    problem = (tidy = true) => {
+      if (tidy && f.clean && input.value) input.value = f.clean(input.value.trim());
+      const v = q.read();
+      // The paste box may stay empty when the person types the details by hand instead.
+      if (!v) return must && !(group === 'paste' && manualOpen) ? f.empty : '';
+      return f.check ? f.check(v) : '';
+    };
+    input.addEventListener('change', () => { if (q.read()) q.valid(); });  // on leaving the field
+    // While typing: clear the message, then check again after a short pause (without tidying the text under the cursor).
+    let timer;
+    input.addEventListener('input', () => {
+      q.fail('');
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (q.read()) { q.fail(problem(false)); sync(); } }, 900);
+    });
+  }
+  if (control && must) control.setAttribute('aria-required', 'true');
+  q.focus = q.focus || (() => control.focus());
+  q.fail = msg => {
+    err.textContent = msg;
+    err.hidden = !msg;
+    q.node.classList.toggle('bad', !!msg);
+    if (control) control.setAttribute('aria-invalid', !!msg);
+    const target = control || node, ids = [q.hintId, msg && err.id].filter(Boolean).join(' ');
+    if (ids) target.setAttribute('aria-describedby', ids); else target.removeAttribute('aria-describedby');
+  };
+  q.valid = () => { const msg = problem(); q.fail(msg); return !msg; };
+  q.group = group;
+  q.node = node;
+  all.push(q);
+  byKey[q.key] = q;
+  return node;
+}
+for (const [group, qs] of Object.entries(QUESTIONS)) {
+  const nodes = qs.map(q => build(q, group));
+  if (group === 'paste') {
+    // Card 4 supplies the frame, so only the label, hint and box go in.
+    const [label, input, err] = nodes[0].children;
+    const hint = el('span', {className: 'hint', id: 'paste-hint'});
+    qs[0].hintId = 'paste-hint';
+    qs[0].node = $('paste-card');
+    input.setAttribute('aria-describedby', 'paste-hint');
+    $('paste-card').append(label, hint, input, err, el('span', {className: 'hint', id: 'paste-note', role: 'status'}));
+  } else {
+    // A new card starts at each question that carries a section title.
+    const box = document.querySelector(`[data-group=${group}]`);
+    let card;
+    qs.forEach((q, i) => {
+      if (q.section || !card) {
+        card = el('div', {className: 'card'});
+        if (q.section) { card.append(el('h3', {textContent: q.section})); card.setAttribute('role', 'group'); card.setAttribute('aria-label', q.section); }
+        box.append(card);
+      }
+      card.append(nodes[i]);
+    });
+  }
+}
+
+// Questions that appear only when needed. Hidden ones are never sent.
+const paste = byKey['Device command result'];
+let manualOpen = false;
+let summary = false; // the line by the buttons is showing a count of problems
+let dirty = false;  // answers typed but not submitted yet
+const visible = group =>
+  group === 'client' ? byKey['Logs in to client systems'].read() === 'Yes' :
+  group === 'manual' ? manualOpen && !paste.read() : true;
+function sync() {
+  $('client').hidden = !visible('client');
+  $('manual').hidden = !visible('manual');
+  $('manual-link').hidden = !!paste.read();
+  $('manual-link').setAttribute('aria-expanded', manualOpen);
+  const v = paste.read(), good = /^(OS|Computer Name|Serial Number):/m.test(v);
+  $('paste-note').textContent = !v || !paste.valid() ? '' : good ? '✓ Computer details received.' : "This doesn't look like the command's result. Please check it. You can still submit it.";
+  $('paste-note').classList.toggle('ok', good);
+  if (summary) summarize();
+}
+$('form').addEventListener('input', () => { dirty = true; sync(); });
+// Nothing is saved in the browser, so warn before a reload or closed tab throws the answers away.
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+$('form').addEventListener('change', sync);
+$('form').addEventListener('submit', e => e.preventDefault());
+$('manual-link').addEventListener('click', () => { manualOpen = !manualOpen; paste.fail(''); sync(); });
+
+function collect() {
+  const answers = {};
+  for (const q of all) {
+    if (!visible(q.group)) continue;
+    const v = q.read();
+    if (v.length) answers[q.key] = v;
+  }
+  return answers;
+}
 
 // OS tabs
+const status = $('status');
+const say = (msg, err) => { status.textContent = msg; status.classList.toggle('err', !!err); };
 const tabs = [...document.querySelectorAll('.tab')];
 function show(id) {
   for (const t of tabs) {
     const on = t.id === id;
     t.setAttribute('aria-selected', on);
     t.tabIndex = on ? 0 : -1;
-    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    $(t.getAttribute('aria-controls')).hidden = !on;
   }
+  $('paste-hint').replaceChildren('Click the box and press ', el('kbd', {textContent: id === 't-mac' ? '⌘ Cmd' : 'Ctrl'}), ' + ', el('kbd', {textContent: 'V'}));
   say('');
 }
-tabs.forEach(t => t.addEventListener('click', () => show(t.id)));
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => show(t.id));
+  t.addEventListener('keydown', e => {
+    const step = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const to = tabs[(i + step + tabs.length) % tabs.length];
+    show(to.id);
+    to.focus();
+  });
+});
 const plat = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '').toLowerCase();
 const ua = navigator.userAgent.toLowerCase();
 show(plat.includes('mac') ? 't-mac' : (plat.includes('linux') && !ua.includes('android')) ? 't-lin' : 't-win');
@@ -206,6 +604,96 @@ for (const btn of document.querySelectorAll('[data-copy]')) {
     catch (e) { say('Could not copy automatically. Open this link in Chrome, Edge or Safari on your computer and try again.', true); }
   });
 }
+
+// Screens: 0 start, 1–3 steps, 4 success
+let screen = 0;
+const screens = [...document.querySelectorAll('[data-screen]')];
+function go(n) {
+  screen = n;
+  screens.forEach((s, i) => { s.hidden = i !== n; });
+  const step = n >= 1 && n <= 3;
+  $('progress').hidden = $('nav').hidden = !step;
+  [...$('progress').children].forEach((li, i) => {
+    li.className = i + 1 < n ? 'done' : i + 1 === n ? 'now' : '';
+    if (i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  $('next').textContent = n === 3 ? 'Submit' : 'Next';
+  alertBox('');
+  window.scrollTo(0, 0);
+  screens[n].querySelector('h1,h2').focus({preventScroll: true});
+}
+function alertBox(msg) {
+  summary = false;
+  $('alert').textContent = msg;
+  $('alert').hidden = !msg;
+  if (msg) $('alert').focus();
+}
+
+// Check every question of every step up to this one. Shows the red messages, goes to the first problem, returns false.
+function valid(upTo) {
+  const bad = all.filter(q => STEP[q.group] <= upTo && visible(q.group) && !q.valid());
+  if (!bad.length) return true;
+  if (screen !== STEP[bad[0].group]) go(STEP[bad[0].group]);
+  summarize();
+  bad[0].node.scrollIntoView({block: 'center'});
+  bad[0].focus();
+  return false;
+}
+// One line next to the buttons saying how many answers on this page still need attention.
+function summarize() {
+  const n = [...screens[screen].querySelectorAll('.bad')].filter(b => !b.closest('[hidden]')).length;
+  summary = n > 0;
+  $('alert').textContent = !n ? '' : n > 1 ? `${n} answers on this page are missing or need fixing. Look for the red text.`
+    : '1 answer on this page is missing or needs fixing. Look for the red text.';
+  $('alert').hidden = !n;
+}
+
+let sending = false;
+async function submit() {
+  if (sending || !valid(3)) return;
+  const answers = collect();
+  const next = $('next');
+  sending = next.disabled = $('back').disabled = screens[3].inert = true;
+  next.textContent = 'Sending…';
+  alertBox('');
+  let saved = false, reason = '';
+  try {
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // keep text/plain: it avoids a CORS preflight that Apps Script cannot answer
+      body: JSON.stringify({ teamCode: '', answers }),
+      redirect: 'follow',
+    });
+    const result = await res.json(); // { ok: true, row: 12 } or { ok: false, error: "..." }
+    saved = res.ok && !!result && result.ok === true;
+    if (!saved && result && result.error) reason = String(result.error);
+  } catch (e) { /* network error or a reply that is not JSON: not saved */
+    if (navigator.onLine === false) reason = 'You seem to be offline';
+  }
+  sending = next.disabled = $('back').disabled = screens[3].inert = false;
+  next.textContent = 'Submit';
+  if (saved) {
+    dirty = false;
+    $('done-who').textContent = `Saved for ${byKey['Full name'].read()} · ${byKey['Email'].read()}`;
+    go(4);
+  }
+  else alertBox((reason ? reason.replace(/([^.!?])$/, '$1.') + ' ' : '') + 'Your answers were NOT saved. Please try again.');
+}
+
+$('start').addEventListener('click', () => go(1));
+$('back').addEventListener('click', () => go(screen - 1));
+$('next').addEventListener('click', () => {
+  if (screen === 3) submit();
+  else if (valid(screen)) go(screen + 1);
+});
+$('another').addEventListener('click', () => {
+  for (const q of all) if (STEP[q.group] === 3) { q.clear(); q.fail(''); }
+  manualOpen = false;
+  say('');
+  sync();
+  go(3);
+});
+sync();
 }
 </script>
 </body>
