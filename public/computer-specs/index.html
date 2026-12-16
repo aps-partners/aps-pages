@@ -110,6 +110,9 @@ kbd{font:600 14px/1 "Hanken Grotesk",sans-serif;background:var(--line);border-ra
 .q.bad .opt span{border-color:var(--err)}
 input[type=text],input[type=email],textarea,select{font:inherit;display:block;width:100%;min-height:46px;padding:10px 14px;background:var(--field);color:var(--ink);border:1px solid var(--edge);border-radius:10px}
 textarea{min-height:110px;resize:vertical}
+.affix{display:flex}
+.affix input{flex:1;width:auto;border-radius:10px 0 0 10px}
+.affix span{flex:none;display:flex;align-items:center;padding:0 12px;background:var(--line);border:1px solid var(--edge);border-left:0;border-radius:0 10px 10px 0;color:var(--ink);font-size:15px;white-space:nowrap}
 select{appearance:none;cursor:pointer;padding-right:44px;text-overflow:ellipsis;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238fd3ff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center}
 select:hover{border-color:var(--sky)}
 select.empty{color:#8ba9c6}
@@ -318,7 +321,7 @@ const NEXT = {win: 'Now open PowerShell (step 2).', mac: 'Now open Terminal (ste
 const QUESTIONS = {
   you: [
     {"key": "Full name", "en": "Full name", "ja": "氏名", "type": "text", "placeholder": "e.g. Taro Yamada", "required": true, "section": "About you"},
-    {"key": "Email", "en": "Email", "ja": "メールアドレス", "type": "email", "placeholder": "e.g. name@aps-partners.com", "required": true},
+    {"key": "Email", "en": "Email", "ja": "メールアドレス", "type": "email", "placeholder": "e.g. taro.yamada", "required": true},
     {"key": "Location", "en": "Where are you based?", "ja": "勤務地", "type": "single", "options": ["Dhaka", "Tokyo", "Japan – other city", "Other"]},
     {"key": "Role", "en": "Role", "ja": "職種・役割", "type": "text", "placeholder": "e.g. backend developer, project manager"},
     {"key": "Work type", "en": "How do you work with APS?", "ja": "雇用形態", "type": "single", "options": ["Employee", "Contractor or freelancer", "Through a partner company", "Don't know"]},
@@ -377,11 +380,14 @@ const FIELD = {
   'Full name': {max: 100, auto: 'name', caps: 'words', clean: v => v.replace(/\s+/g, ' '),
     empty: 'Enter your full name.',
     check: v => v.length < 2 ? 'Full name must be 2 characters or more.' : /@|^[\d\s]+$/.test(v) ? 'Enter your name, not an email address or a number.' : ''},
-  'Email': {max: 254, auto: 'email', mode: 'email',
+  // The person types only the part before the @; the fixed ending is shown beside the box and added when reading.
+  'Email': {max: 254, auto: 'email', mode: 'email', suffix: '@aps-partners.com',
     empty: 'Enter your email address.',
+    clean: v => v.replace(/@aps-partners\.com$/i, ''),
+    out: v => v && v.replace(/@aps-partners\.com$/i, '') + '@aps-partners.com',
     check: v => /\s/.test(v) ? 'An email address cannot contain spaces.' :
-      !/^[^\s@]+@([a-z\d-]+\.)+[a-z]{2,}$/i.test(v) || v.includes('..') ? 'Enter an email address in the correct format, like name@aps-partners.com.' :
-      /@aps-partners\.com$/i.test(v) ? '' : 'Use your work email, ending in @aps-partners.com.'},  // the sheet's script rejects other addresses
+      /@.*@/.test(v) ? 'Use your work email. Type only the part before @aps-partners.com.' :
+      !/^[^\s@]+@([a-z\d-]+\.)+[a-z]{2,}$/i.test(v) || v.includes('..') ? 'Enter the first part of your email address, like taro.yamada.' : ''},
   'Role': {max: 100, spell: true, caps: 'sentences'},
   'GitHub username': {max: 100,
     clean: v => v.replace(/^(https?:\/\/)?(www\.)?github\.com\//i, '').replace(/^@/, '').replace(/\/.*$/, ''),
@@ -476,7 +482,13 @@ function build(q, group) {
     input.setAttribute('autocorrect', f.spell ? 'on' : 'off');
     if (f.mode) input.inputMode = f.mode;
     if (q.type !== 'textarea') input.enterKeyHint = 'next';
-    node = el('div', {className: q.type === 'textarea' ? 'q stack' : 'q'}, el('label', {htmlFor: id}, ...label), input, err);
+    let field = input;
+    if (f.suffix) {
+      field = el('div', {className: 'affix'}, input, el('span', {id: id + 's', textContent: f.suffix}));
+      q.hintId = id + 's';
+      input.setAttribute('aria-describedby', q.hintId);
+    }
+    node = el('div', {className: q.type === 'textarea' ? 'q stack' : 'q'}, el('label', {htmlFor: id}, ...label), field, err);
     q.read = () => f.out ? f.out(input.value.trim()) : input.value.trim();
     q.clear = () => { input.value = ''; };
     problem = (tidy = true) => {
